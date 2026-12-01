@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid bot results</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--ok:#12805c;--warn:#b26a00;--bad:#c0262d;--line:#e4e7ec;--accent:#2f6fed}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#171e27;--ink:#e8edf3;--mute:#93a0b1;--line:#263140;--ok:#3ecf9b;--warn:#f0b34a;--bad:#ff6b6b;--accent:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:12px 14px;color:var(--mute);font-size:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.name{font-size:18px;font-weight:650}.pill{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pill.running{color:var(--ok);border-color:var(--ok)}.pill.paused{color:var(--warn);border-color:var(--warn)}.pill.stopped{color:var(--bad);border-color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.k{font-size:13px;color:var(--mute)}.v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.pos{color:var(--ok)}.neg{color:var(--bad)}
+svg{width:100%;height:120px;display:block}.axis{stroke:var(--line);stroke-width:1}.line{fill:none;stroke:var(--accent);stroke-width:2}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+</style></head><body><main>
+<h1>Grid bot results</h1>
+<p class="sub">Automated grid trading on BTC perpetual futures. Statistics only.</p>
+<div class="note" id="note">Loading…</div>
+<div id="grids"></div>
+<div class="foot" id="foot"></div>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
+function chart(series){
+  if(series.length<2)return '<div class="k">The chart appears after two days of data.</div>';
+  const w=700,h=120,xs=series.map((_,i)=>i*(w/(series.length-1))),vals=series.map(p=>p.realised_pct);
+  const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=(hi-lo)||1,y=v=>h-8-(v-lo)/span*(h-16);
+  const pts=xs.map((x,i)=>x.toFixed(1)+","+y(vals[i]).toFixed(1)).join(" ");
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line class="axis" x1="0" x2="'+w+'" y1="'+y(0)+'" y2="'+y(0)+'"/><polyline class="line" points="'+pts+'"/></svg>';
+}
+fetch("stats.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  document.getElementById("note").textContent=d.note;
+  document.getElementById("grids").innerHTML=d.grids.map(g=>{
+    const r=g.realised_pct_of_margin;
+    return '<div class="card"><div class="head"><div class="name">'+esc(g.label)+'</div><span class="pill '+esc(g.status.replace(" ",""))+'">'+esc(g.status)+'</span></div>'+
+    '<div class="grid"><div><div class="k">Realised result, % of margin</div><div class="v '+(r>0?"pos":r<0?"neg":"")+'">'+pct(r)+'</div></div>'+
+    '<div><div class="k">Completed cycles</div><div class="v">'+g.completed_cycles+'</div></div>'+
+    '<div><div class="k">Days running</div><div class="v">'+g.days_running.toFixed(1)+'</div></div>'+
+    '<div><div class="k">Open position then</div><div class="v">'+(g.open_position?"yes":"no")+'</div></div></div>'+chart(g.series)+'</div>';
+  }).join("")||'<div class="card">No grids published yet.</div>';
+  document.getElementById("foot").textContent="Data as of "+d.as_of+" (shown "+d.delay_hours+" hours late). File written "+d.generated_at+".";
+}).catch(e=>{document.getElementById("note").textContent="Could not load the statistics file.";});
+</script></body></html>
