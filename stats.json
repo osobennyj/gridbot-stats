@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-08T20:43:14Z",
+ "as_of": "2026-12-08T21:43:18Z",
  "delay_hours": 24,
- "generated_at": "2026-12-09T20:43:14Z",
+ "generated_at": "2026-12-09T21:43:18Z",
  "grids": [
   {
    "asset": "xyz:GOOGL",
-   "completed_cycles": 2,
-   "days_running": 0.13,
+   "completed_cycles": 3,
+   "days_running": 0.17,
    "label": "GOOGL long",
    "mode": "long",
    "open_position": true,
-   "realised_pct_of_margin": 0.8,
+   "realised_pct_of_margin": 0.77,
    "series": [
     {
-     "cycles": 2,
+     "cycles": 3,
      "date": "2026-12-08",
-     "realised_pct": 0.8
+     "realised_pct": 0.77
     }
    ],
    "status": "running"
