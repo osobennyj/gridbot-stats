@@ -38,7 +38,7 @@ fetch("stats.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   document.getElementById("grids").innerHTML=d.grids.map(g=>{
     const r=g.realised_pct_of_margin;
     return '<div class="card"><div class="head"><div class="name">'+esc(g.label)+'</div><span class="pill '+esc(g.status.replace(" ",""))+'">'+esc(g.status)+'</span></div>'+
-    '<div class="grid"><div><div class="k">Realised result, % of margin</div><div class="v '+(r>0?"pos":r<0?"neg":"")+'">'+pct(r)+'</div></div>'+
+    '<div class="grid"><div><div class="k">Realised result, % of margin in use</div><div class="v '+(r>0?"pos":r<0?"neg":"")+'">'+pct(r)+'</div></div>'+
     '<div><div class="k">Completed cycles</div><div class="v">'+g.completed_cycles+'</div></div>'+
     '<div><div class="k">Days running</div><div class="v">'+g.days_running.toFixed(1)+'</div></div>'+
     '<div><div class="k">Open position then</div><div class="v">'+(g.open_position?"yes":"no")+'</div></div></div>'+chart(g.series)+'</div>';

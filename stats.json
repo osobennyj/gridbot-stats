@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-08T14:02:15Z",
+ "as_of": "2026-12-08T14:10:06Z",
  "delay_hours": 24,
- "generated_at": "2026-12-09T14:02:15Z",
+ "generated_at": "2026-12-09T14:10:06Z",
  "grids": [
   {
    "asset": "xyz:GOOGL",
@@ -15,6 +15,6 @@
    "status": "not started"
   }
  ],
- "note": "Personal experiment with my own money. Not investment advice, not an offer, no guarantee of any result. Numbers are shown 24 hours late and count only completed cycles, net of fees. They do not include the gain or loss on a position that is still open. Perpetual futures are leveraged and can lose the whole margin.",
+ "note": "Personal experiment with my own money. Not investment advice, not an offer, no guarantee of any result. Numbers are shown 24 hours late and count only completed cycles, net of fees. They do not include the gain or loss on a position that is still open. Percentages are of the average margin actually tied up by open positions, not of the money set aside. Perpetual futures are leveraged and can lose the whole margin.",
  "schema": 1
 }
