@@ -1,8 +1,20 @@
 {
- "as_of": "2026-11-30T10:47:23Z",
+ "as_of": "2026-12-08T14:02:15Z",
  "delay_hours": 24,
- "generated_at": "2026-12-01T10:47:23Z",
- "grids": [],
+ "generated_at": "2026-12-09T14:02:15Z",
+ "grids": [
+  {
+   "asset": "xyz:GOOGL",
+   "completed_cycles": 0,
+   "days_running": 0.0,
+   "label": "GOOGL long",
+   "mode": "long",
+   "open_position": false,
+   "realised_pct_of_margin": 0.0,
+   "series": [],
+   "status": "not started"
+  }
+ ],
  "note": "Personal experiment with my own money. Not investment advice, not an offer, no guarantee of any result. Numbers are shown 24 hours late and count only completed cycles, net of fees. They do not include the gain or loss on a position that is still open. Perpetual futures are leveraged and can lose the whole margin.",
  "schema": 1
 }
