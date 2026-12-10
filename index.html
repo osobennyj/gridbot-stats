@@ -1,48 +1,264 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grid bot results</title>
+<meta name="description" content="Closed grids from a self-hosted trading bot, step by step. Statistics only.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzJhMjRjOSIvPjxwYXRoIGQ9Ik01IDI3di02aDd2LTZoN1Y5aDh2MTh6IiBmaWxsPSIjZmZkMzNkIi8+PC9zdmc+">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--ok:#12805c;--warn:#b26a00;--bad:#c0262d;--line:#e4e7ec;--accent:#2f6fed}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#171e27;--ink:#e8edf3;--mute:#93a0b1;--line:#263140;--ok:#3ecf9b;--warn:#f0b34a;--bad:#ff6b6b;--accent:#6ea0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:820px;margin:0 auto;padding:28px 16px 48px}
-h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px}
-.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:12px 14px;color:var(--mute);font-size:14px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.name{font-size:18px;font-weight:650}.pill{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
-.pill.running{color:var(--ok);border-color:var(--ok)}.pill.paused{color:var(--warn);border-color:var(--warn)}.pill.stopped{color:var(--bad);border-color:var(--bad)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
-.k{font-size:13px;color:var(--mute)}.v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.pos{color:var(--ok)}.neg{color:var(--bad)}
-svg{width:100%;height:120px;display:block}.axis{stroke:var(--line);stroke-width:1}.line{fill:none;stroke:var(--accent);stroke-width:2}
-.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+@font-face{font-family:"Brico";src:url(font.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--paper:#eceef7;--ink:#16123d;--mute:#5a5780;--rule:#cfd1e6;--sheet:#fff;--step:#ffd33d;--loss:#ff9db8}
+@media(prefers-color-scheme:dark){:root{--paper:#0f0d24;--ink:#eeedfb;--mute:#a09dc6;--rule:#2c2954;--sheet:#191636}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Brico",system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:0 24px 56px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;font-size:15px;color:var(--mute)}
+header b{color:var(--ink);font-weight:750;font-size:17px}
+h1{font-size:clamp(34px,9.4vw,112px);line-height:.92;letter-spacing:-.035em;font-weight:800;margin:34px 0 22px;text-wrap:balance}
+h1 span{display:block}
+.lead{font-size:clamp(18px,2.2vw,22px);max-width:34em;margin:0 0 40px;color:var(--mute)}
+h2{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:64px 0 18px;font-weight:750}
+
+.stage{--field:#2a24c9;background:var(--field);color:#fff;border-radius:28px;padding:22px clamp(16px,3.4vw,40px) 30px;transition:background-color .35s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.tab{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;font-weight:650;font-size:16px}
+.tab span{font-weight:400;opacity:.85;margin-left:8px;font-variant-numeric:tabular-nums}
+.tab[aria-pressed=true]{background:#fff;color:var(--field);border-color:#fff}
+button:focus-visible,.plot:focus-visible,tr:focus-visible{outline:3px solid var(--step);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:30px 0 8px}
+.big{font-size:clamp(72px,15vw,176px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big small{font-size:.38em;letter-spacing:-.02em}
+.basis{font-size:17px;margin-top:14px;max-width:26em;opacity:.92}
+.facts{list-style:none;margin:0;padding:0;font-size:17px;min-width:230px}
+.facts li{display:flex;justify-content:space-between;gap:28px;padding:7px 0;border-top:1px solid rgba(255,255,255,.22)}
+.facts li span:first-child{opacity:.75}
+.facts li span:last-child{font-weight:650;text-align:right}
+.plot{position:relative;margin-top:22px;touch-action:pan-y;border-radius:8px}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot text{fill:#fff;font:13px "Brico",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.plot .quiet{opacity:.7}.plot .strong{font-weight:750;font-size:15px}
+.col.off{opacity:0}.col.dim{opacity:.45}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#16123d;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);display:none;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.play{display:inline-flex;align-items:center;gap:12px;margin-top:18px;background:var(--step);color:#16123d;border:0;border-radius:999px;padding:12px 24px 12px 20px;font-weight:750;font-size:17px}
+.play i{width:0;height:0;border-left:13px solid currentColor;border-block:8px solid transparent}
+.play[data-on=true] i{width:13px;height:13px;border:0;background:currentColor}
+.hint{display:inline-block;margin-left:14px;font-size:15px;opacity:.8}
+
+.scroll{overflow-x:auto;background:var(--sheet);border-radius:20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:15px 18px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+td .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;background:var(--field)}
+td em{font-style:normal;color:var(--mute);margin-left:8px;font-size:15px}
+td strong{font-weight:750}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.how div{border-top:3px solid var(--ink);padding-top:14px}
+.how h3{margin:0 0 6px;font-size:20px;line-height:1.2}
+.how p{margin:0;color:var(--mute);font-size:16px}
+footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:20px;font-size:14px;color:var(--mute);max-width:46em}
+.empty{background:var(--sheet);border-radius:20px;padding:28px}
+@media(max-width:760px){.how{grid-template-columns:1fr}.facts{width:100%}.stage{border-radius:20px}.hint{display:block;margin:10px 0 0}
+  th,td{padding:13px 8px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}
+  th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),td em{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
-<h1>Grid bot results</h1>
-<p class="sub">Automated grid trading on BTC perpetual futures. Statistics only.</p>
-<div class="note" id="note">Loading…</div>
-<div id="grids"></div>
-<div class="foot" id="foot"></div>
+<header><b>Grid bot results</b><span id="stamp"></span></header>
+<h1 id="title">Loading the results</h1>
+<p class="lead" id="lead">Statistics only.</p>
+
+<section class="stage" id="stage" hidden>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a grid"></div>
+  <div class="top">
+    <div><div class="big" id="big"></div><div class="basis" id="basis"></div></div>
+    <ul class="facts" id="facts"></ul>
+  </div>
+  <div class="plot" id="plot" tabindex="0"><div id="svg"></div><div class="tip" id="tip"></div></div>
+  <button class="play" id="play" type="button" data-on="false"><i></i><span>Hear this grid</span></button>
+  <span class="hint">Every completed cycle is one note. The higher the total, the higher the pitch.</span>
+</section>
+
+<section id="ledger" hidden>
+  <h2>Every grid, side by side</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Grid</th><th>Dates</th><th>Ran for</th><th>Cycles</th><th>How it ended</th><th>On margin<br>set aside</th><th>On margin<br>in use</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</section>
+
+<h2>How to read the staircase</h2>
+<div class="how">
+  <div><h3>A cycle is one small round trip</h3><p>The bot buys at a price level and sells one level higher. Each yellow step is the total after one more of these, net of fees.</p></div>
+  <div><h3>The last step is the exit</h3><p>When a grid stops, whatever it still holds is sold. That sale can add to the total or take some of it back.</p></div>
+  <div><h3>Two percentages, both true</h3><p>Margin set aside is all the money reserved for the grid. Margin in use is the part actually tied up, so that figure is always larger.</p></div>
+</div>
+<footer id="note"></footer>
 </main>
 <script>
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
-function chart(series){
-  if(series.length<2)return '<div class="k">The chart appears after two days of data.</div>';
-  const w=700,h=120,xs=series.map((_,i)=>i*(w/(series.length-1))),vals=series.map(p=>p.realised_pct);
-  const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=(hi-lo)||1,y=v=>h-8-(v-lo)/span*(h-16);
-  const pts=xs.map((x,i)=>x.toFixed(1)+","+y(vals[i]).toFixed(1)).join(" ");
-  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line class="axis" x1="0" x2="'+w+'" y1="'+y(0)+'" y2="'+y(0)+'"/><polyline class="line" points="'+pts+'"/></svg>';
+const pct=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+"%";
+const FIELDS={MU:"#2a24c9",HYPE:"#05624e",GOOGL:"#a33b0c"},SPARE=["#7d1b5c","#075a75","#4b2a8f","#8a2331"];
+const field=a=>FIELDS[a]||SPARE[[...a].reduce((n,c)=>n+c.charCodeAt(0),0)%SPARE.length];
+const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const dates=g=>!g.started?"":!g.ended?"since "+day(g.started):g.ended===g.started?day(g.started):day(g.started)+" to "+day(g.ended);
+const span=d=>d<2?Math.max(1,Math.round(d*24))+" h":d.toFixed(1)+" days";
+const style=g=>g.mode+(g.style==="halftake"?", half held for take":g.style==="one_take"?", one take":"");
+const ending=g=>g.ended_by||g.status;
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const WORDS=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
+const word=n=>WORDS[n]||String(n);
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let grids=[],cur=0,shown=0,marks=[],timers=[],audio=null;
+
+function headline(){
+  const closed=grids.filter(g=>g.status==="stopped"),up=closed.filter(g=>g.realised_pct_of_margin>0).length,n=closed.length;
+  const cycles=grids.reduce((a,g)=>a+g.completed_cycles,0);
+  if(!n)return ["No closed grids yet.","A grid appears here after it stops."];
+  const second=up===n?(n===1?"It ended in profit.":n===2?"Both in profit.":"All "+word(n).toLowerCase()+" in profit."):word(up)+" in profit.";
+  return ["<span>"+word(n)+(n===1?" grid":" grids")+" closed.</span><span>"+second+"</span>",
+    "A bot on my own computer buys a little lower, sells a little higher, and repeats. "+plural(cycles,"time")+" so far, with my own money. Statistics only."];
 }
+
+function draw(){
+  const g=grids[cur],box=$("svg"),w=Math.max(280,box.clientWidth),narrow=w<600,h=narrow?230:320;
+  const steps=g.steps,total=g.realised_pct_of_margin,exit=g.exit_pct_of_margin,last=steps.length?steps[steps.length-1]:0;
+  const vals=steps.concat([0,total]),hiData=Math.max(...vals),loData=Math.min(...vals);
+  const raw=(hiData-loData||1)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),tick=[1,2,2.5,5,10].map(m=>m*mag).find(t=>t>=raw);
+  const lo=Math.floor(loData/tick)*tick,hi=Math.ceil((hiData+tick*.35)/tick)*tick;
+  const left=narrow?40:52,right=4,top=14,bottom=34,y=v=>top+(hi-v)/(hi-lo)*(h-top-bottom);
+  const endW=exit===null?0:Math.max(narrow?54:96,0),gap=exit===null?0:(narrow?8:18);
+  const plotW=w-left-right-endW*2-gap,cw=plotW/Math.max(steps.length,1),pad=cw>6?2:cw>3?1:0;
+  let s='<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" role="img" aria-label="'+esc(g.asset)+': total after each of '+steps.length+' cycles, ending at '+pct(total)+'">';
+  s+='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ff9db8"/><rect width="2.5" height="7" fill="#a3123f"/></pattern></defs>';
+  for(let v=lo;v<=hi+tick/1000;v+=tick){
+    const z=Math.abs(v)<tick/1000;
+    s+='<line x1="'+left+'" x2="'+w+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#fff" stroke-opacity="'+(z?.7:.14)+'"/>';
+    s+='<text class="quiet" x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(+v.toFixed(2))+'%</text>';
+  }
+  marks=[];
+  const bar=(x,bw,a,b,cls,fill,i)=>{
+    const ya=y(Math.max(a,b)),hh=Math.max(2,Math.abs(y(a)-y(b)));
+    return '<rect class="'+cls+'" data-i="'+i+'" x="'+x.toFixed(2)+'" y="'+ya.toFixed(2)+'" width="'+Math.max(.8,bw).toFixed(2)+'" height="'+hh.toFixed(2)+'" rx="'+Math.min(3,bw/4).toFixed(2)+'"'+' fill="'+fill+'"/>';
+  };
+  steps.forEach((v,i)=>{
+    const x=left+i*cw;
+    s+=bar(x+pad/2,cw-pad,0,v,"col","#ffd33d",i);
+    marks.push({x:x+cw/2,y:y(v),from:x,to:x+cw,v:v,text:"Cycle "+(i+1)+" of "+steps.length+"<br><b>"+pct(v)+"</b> in total, "+pct(v-(i?steps[i-1]:0))+" this one"});
+  });
+  const ax=h-bottom+22;
+  if(steps.length){
+    s+='<text class="quiet" x="'+left+'" y="'+ax+'">cycle 1</text>';
+    if(steps.length>1)s+='<text class="quiet" x="'+(left+plotW)+'" y="'+ax+'" text-anchor="end">cycle '+steps.length+'</text>';
+  }else s+='<text x="'+(left+8)+'" y="'+(y(0)-10)+'">No completed cycles</text>';
+  if(exit!==null){
+    const n=steps.length,x1=left+plotW+gap,x2=x1+endW,bw=endW-(narrow?8:18),ex=x1+(endW-bw)/2,tx=x2+(endW-bw)/2;
+    s+=bar(ex,bw,last,total,"col",exit<0?"url(#hatch)":"#fff",n);
+    s+=bar(tx,bw,0,total,"col","#ffd33d",n+1);
+    const exitY=narrow?y(Math.min(last,total))+18:y(Math.max(last,total))-8;   // side by side labels collide on a phone
+    s+='<text class="strong" x="'+(ex+bw/2)+'" y="'+exitY+'" text-anchor="middle">'+pct(exit)+'</text>';
+    s+='<text class="strong" x="'+(tx+bw/2)+'" y="'+(y(Math.max(total,0))-8)+'" text-anchor="middle">'+pct(total)+'</text>';
+    s+='<text x="'+(ex+bw/2)+'" y="'+ax+'" text-anchor="middle">exit</text><text x="'+(tx+bw/2)+'" y="'+ax+'" text-anchor="middle">total</text>';
+    marks.push({x:ex+bw/2,y:y(Math.max(last,total))-18,from:x1,to:x2,v:total,text:"Closing the position<br><b>"+pct(exit)+"</b>"});
+    marks.push({x:tx+bw/2,y:y(Math.max(total,0))-18,from:x2,to:w,v:total,text:"Result of the grid<br><b>"+pct(total)+"</b>"});
+  }
+  box.innerHTML=s+"</svg>";
+  reveal(shown);
+}
+
+function reveal(n){shown=n;document.querySelectorAll("#svg .col").forEach(r=>r.classList.toggle("off",+r.dataset.i>=n));
+  document.querySelectorAll("#svg text.strong").forEach(t=>t.style.opacity=n>=marks.length?1:0)}
+function stop(){timers.forEach(clearTimeout);timers=[];$("play").dataset.on="false";$("play").lastElementChild.textContent="Hear this grid"}
+function later(ms,f){timers.push(setTimeout(f,ms))}
+function grow(){
+  stop();const n=marks.length;
+  if(calm){reveal(n);return}
+  const each=Math.min(60,900/Math.max(n,1));reveal(0);
+  for(let i=1;i<=n;i++)later(i*each,()=>reveal(i));
+}
+function note(freq,at,len,vol){
+  const o=audio.createOscillator(),v=audio.createGain();
+  o.type="triangle";o.frequency.value=freq;
+  v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol,at+.01);v.gain.exponentialRampToValueAtTime(.001,at+len);
+  o.connect(v).connect(audio.destination);o.start(at);o.stop(at+len+.05);
+}
+function play(){
+  if($("play").dataset.on==="true"){stop();reveal(marks.length);if(audio){audio.close();audio=null}return}
+  stop();if(audio)audio.close();
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+  const g=grids[cur],n=g.steps.length,each=Math.max(.045,Math.min(.2,4.5/Math.max(n,1)));
+  const scale=[0,2,4,7,9],top=Math.max(...g.steps.map(Math.abs),.0001),hz=s=>220*Math.pow(2,s/12);
+  const pitch=v=>{const k=Math.round(Math.max(0,v)/top*14);return hz(12*Math.floor(k/5)+scale[k%5])};
+  $("play").dataset.on="true";$("play").lastElementChild.textContent="Stop";reveal(0);
+  let t=.08;
+  g.steps.forEach((v,i)=>{note(pitch(v),audio.currentTime+t,each*2.2,.16);later(t*1000,()=>reveal(i+1));t+=each});
+  if(g.exit_pct_of_margin!==null){
+    t+=.35;
+    const up=g.exit_pct_of_margin>=0;
+    later(t*1000,()=>reveal(n+1));
+    (up?[0,4,7]:[0,3,6]).forEach((s,i)=>note(hz(up?12+s:-5+s),audio.currentTime+t+i*.04,.9,.11));
+    t+=.55;
+    later(t*1000,()=>reveal(n+2));
+    (g.realised_pct_of_margin>0?[12,16,19,24]:[0,3,7]).forEach(s=>note(hz(s),audio.currentTime+t,1.6,.09));
+  }
+  later((t+1.2)*1000,()=>{stop();reveal(marks.length)});
+}
+
+function select(i){
+  cur=i;const g=grids[i];stop();$("tip").style.display="none";
+  $("stage").style.setProperty("--field",field(g.asset));
+  [...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+  const t=pct(g.realised_pct_of_margin);
+  $("big").innerHTML=t.slice(0,-1)+"<small>%</small>";
+  $("basis").textContent="on the margin the grid actually used. "+pct(g.realised_pct_of_set_margin)+" on all the margin set aside for it."+(g.open_position?" A position is still open and is not counted.":"");
+  $("facts").innerHTML=[["Market",g.asset],["Direction",style(g)],["Dates",dates(g)],["Ran for",span(g.days_running)],["Completed cycles",g.completed_cycles],["How it ended",ending(g)]]
+    .map(r=>"<li><span>"+r[0]+"</span><span>"+esc(r[1])+"</span></li>").join("");
+  shown=0;draw();grow();
+}
+
+function point(i){
+  const tip=$("tip");
+  document.querySelectorAll("#svg .col").forEach(r=>r.classList.toggle("dim",i!==null&&+r.dataset.i!==i));
+  if(i===null){tip.style.display="none";return}
+  const m=marks[i],w=$("plot").clientWidth;
+  tip.innerHTML=m.text;tip.style.display="block";
+  const half=tip.offsetWidth/2;
+  tip.style.left=Math.min(w-half,Math.max(half,m.x))+"px";tip.style.top=(m.y-10)+"px";
+}
+let at=null;
+$("plot").addEventListener("pointermove",e=>{
+  if(shown<marks.length)return;
+  const x=e.clientX-$("svg").getBoundingClientRect().left,i=marks.findIndex(m=>x>=m.from&&x<m.to);
+  at=i<0?null:i;point(at);
+});
+$("plot").addEventListener("pointerleave",()=>{at=null;point(null)});
+$("plot").addEventListener("keydown",e=>{
+  const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+  if(!d||!marks.length)return;
+  e.preventDefault();stop();reveal(marks.length);
+  at=at===null?0:Math.min(marks.length-1,Math.max(0,at+d));point(at);
+});
+$("plot").addEventListener("blur",()=>{at=null;point(null)});
+$("play").addEventListener("click",play);
+let width=0;
+addEventListener("resize",()=>{if(grids.length&&$("svg").clientWidth!==width){width=$("svg").clientWidth;stop();draw();reveal(marks.length)}});
+
 fetch("stats.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
-  document.getElementById("note").textContent=d.note;
-  document.getElementById("grids").innerHTML=d.grids.map(g=>{
-    const r=g.realised_pct_of_margin;
-    return '<div class="card"><div class="head"><div class="name">'+esc(g.label)+'</div><span class="pill '+esc(g.status.replace(" ",""))+'">'+esc(g.status)+'</span></div>'+
-    '<div class="grid"><div><div class="k">Realised result, % of margin in use</div><div class="v '+(r>0?"pos":r<0?"neg":"")+'">'+pct(r)+'</div></div>'+
-    '<div><div class="k">Completed cycles</div><div class="v">'+g.completed_cycles+'</div></div>'+
-    '<div><div class="k">Days running</div><div class="v">'+g.days_running.toFixed(1)+'</div></div>'+
-    '<div><div class="k">Open position then</div><div class="v">'+(g.open_position?"yes":"no")+'</div></div></div>'+chart(g.series)+'</div>';
-  }).join("")||'<div class="card">No grids published yet.</div>';
-  document.getElementById("foot").textContent="Data as of "+d.as_of+" (shown "+d.delay_hours+" hours late). File written "+d.generated_at+".";
-}).catch(e=>{document.getElementById("note").textContent="Could not load the statistics file.";});
+  grids=d.grids.slice().sort((a,b)=>String(b.ended||"9").localeCompare(String(a.ended||"9"))||String(b.started).localeCompare(String(a.started)));
+  const [title,lead]=headline();
+  $("title").innerHTML=title;$("lead").textContent=lead;$("note").textContent=d.note;
+  $("stamp").textContent="Updated "+new Date(d.generated_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(!grids.length)return;
+  $("stage").hidden=false;$("ledger").hidden=false;
+  $("tabs").innerHTML=grids.map(g=>'<button type="button" class="tab" title="'+esc(g.label)+'">'+esc(g.asset)+'<span>'+pct(g.realised_pct_of_margin)+'</span></button>').join("");
+  [...$("tabs").children].forEach((b,i)=>b.addEventListener("click",()=>select(i)));
+  $("rows").innerHTML=grids.map((g,i)=>'<tr tabindex="0" style="--field:'+field(g.asset)+'"><td title="'+esc(g.label)+'"><span class="dot"></span><strong>'+esc(g.asset)+'</strong><em>'+esc(style(g))+'</em></td><td>'+esc(dates(g))+'</td><td>'+span(g.days_running)+'</td><td>'+g.completed_cycles+'</td><td>'+esc(ending(g))+'</td><td><strong>'+pct(g.realised_pct_of_set_margin)+'</strong></td><td>'+pct(g.realised_pct_of_margin)+'</td></tr>').join("");
+  [...$("rows").children].forEach((tr,i)=>{
+    const go=()=>{select(i);$("stage").scrollIntoView({behavior:calm?"auto":"smooth"})};
+    tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  });
+  select(0);width=$("svg").clientWidth;
+}).catch(()=>{$("title").textContent="The statistics did not load.";$("lead").textContent="Reload the page to try again. Statistics only."});
 </script></body></html>
