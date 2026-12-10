@@ -1,12 +1,12 @@
 {
- "as_of": "2026-12-09T13:50:21Z",
+ "as_of": "2026-12-09T14:50:53Z",
  "delay_hours": 24,
- "generated_at": "2026-12-10T13:50:21Z",
+ "generated_at": "2026-12-10T14:50:53Z",
  "grids": [
   {
    "asset": "xyz:GOOGL",
    "completed_cycles": 19,
-   "days_running": 0.84,
+   "days_running": 0.88,
    "label": "GOOGL long",
    "mode": "long",
    "open_position": false,
