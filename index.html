@@ -12,22 +12,48 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Brico",sy
 main{max-width:1080px;margin:0 auto;padding:0 24px 56px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;font-size:15px;color:var(--mute)}
 header b{color:var(--ink);font-weight:750;font-size:17px}
-h1{font-size:clamp(34px,9.4vw,112px);line-height:.92;letter-spacing:-.035em;font-weight:800;margin:34px 0 22px;text-wrap:balance}
-h1 span{display:block}
-.lead{font-size:clamp(18px,2.2vw,22px);max-width:34em;margin:0 0 40px;color:var(--mute)}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.m{--m:var(--l)}@media(prefers-color-scheme:dark){.m{--m:var(--d)}}
+.score{display:grid;grid-template-columns:auto 1fr;gap:16px;margin:8px 0 16px}
+.tile,.compare{background:var(--sheet);border-radius:24px;padding:22px 28px 24px}
+.num{font-size:clamp(64px,11vw,128px);line-height:.9;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.num i{font-style:normal;color:var(--mute);font-weight:400}
+.cap{font-size:16px;color:var(--mute);margin-top:10px}
+.units{display:flex;flex-wrap:wrap;gap:3px;margin-top:18px}
+.units i{width:13px;height:13px;border-radius:3px;background:var(--m)}
+.meter{display:flex;gap:4px;margin-top:18px}
+.meter i{flex:1;height:13px;min-width:20px;border-radius:3px;background:var(--m)}
+.meter i.no{background:transparent;box-shadow:inset 0 0 0 2px var(--m)}
+.compare{margin-bottom:16px}
+.legend{display:flex;gap:4px 22px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--ink)}
+.legend i.soft{opacity:.35}
+.cols{display:flex;overflow-x:auto;margin-top:10px}
+.group{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;flex:1;min-width:104px;background:none;border:0;border-radius:14px;padding:30px 6px 6px;color:inherit}
+.group:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.bars{display:block;position:relative;height:230px}
+.zero{position:absolute;left:-6px;right:-6px;height:1px;background:var(--rule)}
+.bar{position:absolute;width:38%;max-width:74px;min-height:3px;background:var(--m);border-radius:4px 4px 0 0}
+.bar.use{right:calc(50% + 1px)}.bar.set{left:calc(50% + 1px);opacity:.35}
+.bar.down{border-radius:0 0 4px 4px}
+.val{position:absolute;width:50%;font-size:clamp(13px,2vw,19px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.val.use{right:50%;font-weight:800}.val.set{left:50%;color:var(--mute)}
+.name{display:block;margin-top:34px;font-weight:750;font-size:18px}
+.when{display:block;color:var(--mute);font-size:14px}
 h2{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:64px 0 18px;font-weight:750}
 
 .stage{--field:#2a24c9;background:var(--field);color:#fff;border-radius:28px;padding:22px clamp(16px,3.4vw,40px) 30px;transition:background-color .35s}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;cursor:pointer}
 .tab{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;font-weight:650;font-size:16px}
-.tab span{font-weight:400;opacity:.85;margin-left:8px;font-variant-numeric:tabular-nums}
 .tab[aria-pressed=true]{background:#fff;color:var(--field);border-color:#fff}
-button:focus-visible,.plot:focus-visible,tr:focus-visible{outline:3px solid var(--step);outline-offset:3px}
+button:focus-visible,.group:focus-visible,.plot:focus-visible,tr:focus-visible{outline:3px solid var(--step);outline-offset:3px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:30px 0 8px}
-.big{font-size:clamp(72px,15vw,176px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(72px,11vw,128px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .big small{font-size:.38em;letter-spacing:-.02em}
-.basis{font-size:17px;margin-top:14px;max-width:26em;opacity:.92}
+.figs{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.figs .cap{color:inherit;opacity:.8}
+.second{font-size:clamp(34px,5vw,58px);line-height:.9;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .facts{list-style:none;margin:0;padding:0;font-size:17px;min-width:230px}
 .facts li{display:flex;justify-content:space-between;gap:28px;padding:7px 0;border-top:1px solid rgba(255,255,255,.22)}
 .facts li span:first-child{opacity:.75}
@@ -38,11 +64,6 @@ button:focus-visible,.plot:focus-visible,tr:focus-visible{outline:3px solid var(
 .plot .quiet{opacity:.7}.plot .strong{font-weight:750;font-size:15px}
 .col.off{opacity:0}.col.dim{opacity:.45}
 .tip{position:absolute;pointer-events:none;background:#fff;color:#16123d;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);display:none;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-.play{display:inline-flex;align-items:center;gap:12px;margin-top:18px;background:var(--step);color:#16123d;border:0;border-radius:999px;padding:12px 24px 12px 20px;font-weight:750;font-size:17px}
-.play i{width:0;height:0;border-left:13px solid currentColor;border-block:8px solid transparent}
-.play[data-on=true] i{width:13px;height:13px;border:0;background:currentColor}
-.hint{display:inline-block;margin-left:14px;font-size:15px;opacity:.8}
-
 .scroll{overflow-x:auto;background:var(--sheet);border-radius:20px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:15px 18px;text-align:right;border-bottom:1px solid var(--rule)}
@@ -50,34 +71,43 @@ th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
 th:first-child,td:first-child{text-align:left}
 tbody tr{cursor:pointer}tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-td .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;background:var(--field)}
+td .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;background:var(--m)}
 td em{font-style:normal;color:var(--mute);margin-left:8px;font-size:15px}
 td strong{font-weight:750}
 
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.how div{border-top:3px solid var(--ink);padding-top:14px}
-.how h3{margin:0 0 6px;font-size:20px;line-height:1.2}
-.how p{margin:0;color:var(--mute);font-size:16px}
 footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:20px;font-size:14px;color:var(--mute);max-width:46em}
 .empty{background:var(--sheet);border-radius:20px;padding:28px}
-@media(max-width:760px){.how{grid-template-columns:1fr}.facts{width:100%}.stage{border-radius:20px}.hint{display:block;margin:10px 0 0}
+@media(max-width:760px){.facts{width:100%}.stage{border-radius:20px}.score{grid-template-columns:1fr}.tile,.compare{border-radius:20px;padding:18px 16px 20px}
+  .bar{width:44%}.group{min-width:96px;padding-inline:2px}
   th,td{padding:13px 8px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}
   th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),td em{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><b>Grid bot results</b><span id="stamp"></span></header>
-<h1 id="title">Loading the results</h1>
-<p class="lead" id="lead">Statistics only.</p>
+<h1 class="hidden">Grid bot results: closed grids</h1>
+<p class="empty" id="msg">Loading the results</p>
+
+<div id="summary" hidden>
+  <div class="score">
+    <div class="tile"><div class="num" id="wins"></div><div class="cap">grids in profit</div><div class="meter" id="meter"></div></div>
+    <div class="tile"><div class="num" id="cycles"></div><div class="cap">completed cycles, one square each</div><div class="units" id="units"></div></div>
+  </div>
+  <section class="compare" aria-label="Result of each grid">
+    <div class="legend"><span><i></i>on margin in use</span><span><i class="soft"></i>on margin set aside</span></div>
+    <div class="cols" id="cols"></div>
+  </section>
+</div>
 
 <section class="stage" id="stage" hidden>
   <div class="tabs" id="tabs" role="group" aria-label="Choose a grid"></div>
   <div class="top">
-    <div><div class="big" id="big"></div><div class="basis" id="basis"></div></div>
+    <div><div class="figs">
+      <div><div class="big" id="big"></div><div class="cap">on margin in use</div></div>
+      <div><div class="second" id="second"></div><div class="cap">on margin set aside</div></div>
+    </div><div class="cap" id="open"></div></div>
     <ul class="facts" id="facts"></ul>
   </div>
   <div class="plot" id="plot" tabindex="0"><div id="svg"></div><div class="tip" id="tip"></div></div>
-  <button class="play" id="play" type="button" data-on="false"><i></i><span>Hear this grid</span></button>
-  <span class="hint">Every completed cycle is one note. The higher the total, the higher the pitch.</span>
 </section>
 
 <section id="ledger" hidden>
@@ -88,12 +118,6 @@ footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:20px;font-si
   </table></div>
 </section>
 
-<h2>How to read the staircase</h2>
-<div class="how">
-  <div><h3>A cycle is one small round trip</h3><p>The bot buys at a price level and sells one level higher. Each yellow step is the total after one more of these, net of fees.</p></div>
-  <div><h3>The last step is the exit</h3><p>When a grid stops, whatever it still holds is sold. That sale can add to the total or take some of it back.</p></div>
-  <div><h3>Two percentages, both true</h3><p>Margin set aside is all the money reserved for the grid. Margin in use is the part actually tied up, so that figure is always larger.</p></div>
-</div>
 <footer id="note"></footer>
 </main>
 <script>
@@ -103,23 +127,30 @@ const pct=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+"%";
 const FIELDS={MU:"#2a24c9",HYPE:"#05624e",GOOGL:"#a33b0c"},SPARE=["#7d1b5c","#075a75","#4b2a8f","#8a2331"];
 const field=a=>FIELDS[a]||SPARE[[...a].reduce((n,c)=>n+c.charCodeAt(0),0)%SPARE.length];
 const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
-const dates=g=>!g.started?"":!g.ended?"since "+day(g.started):g.ended===g.started?day(g.started):day(g.started)+" to "+day(g.ended);
+const dates=g=>!g.started?"":!g.ended?"since "+day(g.started):g.ended===g.started?day(g.started):
+  (g.ended.slice(0,7)===g.started.slice(0,7)?+g.started.slice(8):day(g.started))+"\u2013"+day(g.ended);
 const span=d=>d<2?Math.max(1,Math.round(d*24))+" h":d.toFixed(1)+" days";
 const style=g=>g.mode+(g.style==="halftake"?", half held for take":g.style==="one_take"?", one take":"");
 const ending=g=>g.ended_by||g.status;
-const plural=(n,w)=>n+" "+w+(n===1?"":"s");
-const WORDS=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
-const word=n=>WORDS[n]||String(n);
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let grids=[],cur=0,shown=0,marks=[],timers=[],audio=null;
+let grids=[],cur=0,shown=0,marks=[],timers=[];
+// mark colours, a light and a dark step for each ticker (checked for contrast and colour blindness; every mark is also labelled)
+const MARKS={MU:["#4a3fe0","#7a72f5"],HYPE:["#0a8f6c","#159a78"],GOOGL:["#d4581a","#d9682c"]},MORE=[["#b0327f","#cc549b"],["#1583a8","#2a93b8"]];
+const paint=a=>{const c=MARKS[a]||MORE[[...a].reduce((n,x)=>n+x.charCodeAt(0),0)%MORE.length];return 'style="--l:'+c[0]+';--d:'+c[1]+'"'};
 
-function headline(){
-  const closed=grids.filter(g=>g.status==="stopped"),up=closed.filter(g=>g.realised_pct_of_margin>0).length,n=closed.length;
-  const cycles=grids.reduce((a,g)=>a+g.completed_cycles,0);
-  if(!n)return ["No closed grids yet.","A grid appears here after it stops."];
-  const second=up===n?(n===1?"It ended in profit.":n===2?"Both in profit.":"All "+word(n).toLowerCase()+" in profit."):word(up)+" in profit.";
-  return ["<span>"+word(n)+(n===1?" grid":" grids")+" closed.</span><span>"+second+"</span>",
-    "A bot on my own computer buys a little lower, sells a little higher, and repeats. "+plural(cycles,"time")+" so far, with my own money. Statistics only."];
+function summary(){
+  const past=[...grids].reverse(),closed=past.filter(g=>g.status==="stopped"),up=closed.filter(g=>g.realised_pct_of_margin>0).length;
+  $("wins").innerHTML=up+"<i>/"+closed.length+"</i>";
+  $("meter").innerHTML=closed.map(g=>'<i class="m'+(g.realised_pct_of_margin>0?"":" no")+'" '+paint(g.asset)+' title="'+esc(g.asset)+'"></i>').join("");
+  $("cycles").textContent=past.reduce((a,g)=>a+g.completed_cycles,0);
+  $("units").innerHTML=past.map(g=>('<i class="m" '+paint(g.asset)+' title="'+esc(g.asset)+'"></i>').repeat(g.completed_cycles)).join("");
+  const vals=past.flatMap(g=>[g.realised_pct_of_margin,g.realised_pct_of_set_margin]).concat(0),hi=Math.max(...vals),lo=Math.min(...vals),room=(hi-lo)||1;
+  const at=v=>(hi-v)/room*100;
+  const bar=(v,k)=>'<span class="bar '+k+(v<0?" down":"")+'" style="top:'+at(Math.max(v,0))+'%;height:'+Math.abs(v)/room*100+'%"></span>'+
+    '<span class="val '+k+'" style="'+(v<0?"top:calc("+at(v)+"% + 4px)":"bottom:calc("+(100-at(v))+"% + 6px)")+'">'+pct(v)+'</span>';
+  $("cols").innerHTML=past.map(g=>'<button type="button" class="group m" '+paint(g.asset)+' data-i="'+grids.indexOf(g)+'" title="'+esc(g.label)+'" aria-label="'+esc(g.asset)+", "+esc(dates(g))+": "+pct(g.realised_pct_of_margin)+" on margin in use, "+pct(g.realised_pct_of_set_margin)+' on margin set aside">'+
+    '<span class="bars"><span class="zero" style="top:'+at(0)+'%"></span>'+bar(g.realised_pct_of_margin,"use")+bar(g.realised_pct_of_set_margin,"set")+'</span><span class="name">'+esc(g.asset)+'</span><span class="when">'+esc(dates(g))+'</span></button>').join("");
+  [...$("cols").children].forEach(b=>b.addEventListener("click",()=>{select(+b.dataset.i);$("stage").scrollIntoView({behavior:calm?"auto":"smooth"})}));
 }
 
 function draw(){
@@ -170,7 +201,7 @@ function draw(){
 
 function reveal(n){shown=n;document.querySelectorAll("#svg .col").forEach(r=>r.classList.toggle("off",+r.dataset.i>=n));
   document.querySelectorAll("#svg text.strong").forEach(t=>t.style.opacity=n>=marks.length?1:0)}
-function stop(){timers.forEach(clearTimeout);timers=[];$("play").dataset.on="false";$("play").lastElementChild.textContent="Hear this grid"}
+function stop(){timers.forEach(clearTimeout);timers=[]}
 function later(ms,f){timers.push(setTimeout(f,ms))}
 function grow(){
   stop();const n=marks.length;
@@ -178,41 +209,14 @@ function grow(){
   const each=Math.min(60,900/Math.max(n,1));reveal(0);
   for(let i=1;i<=n;i++)later(i*each,()=>reveal(i));
 }
-function note(freq,at,len,vol){
-  const o=audio.createOscillator(),v=audio.createGain();
-  o.type="triangle";o.frequency.value=freq;
-  v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol,at+.01);v.gain.exponentialRampToValueAtTime(.001,at+len);
-  o.connect(v).connect(audio.destination);o.start(at);o.stop(at+len+.05);
-}
-function play(){
-  if($("play").dataset.on==="true"){stop();reveal(marks.length);if(audio){audio.close();audio=null}return}
-  stop();if(audio)audio.close();
-  audio=new (window.AudioContext||window.webkitAudioContext)();
-  const g=grids[cur],n=g.steps.length,each=Math.max(.045,Math.min(.2,4.5/Math.max(n,1)));
-  const scale=[0,2,4,7,9],top=Math.max(...g.steps.map(Math.abs),.0001),hz=s=>220*Math.pow(2,s/12);
-  const pitch=v=>{const k=Math.round(Math.max(0,v)/top*14);return hz(12*Math.floor(k/5)+scale[k%5])};
-  $("play").dataset.on="true";$("play").lastElementChild.textContent="Stop";reveal(0);
-  let t=.08;
-  g.steps.forEach((v,i)=>{note(pitch(v),audio.currentTime+t,each*2.2,.16);later(t*1000,()=>reveal(i+1));t+=each});
-  if(g.exit_pct_of_margin!==null){
-    t+=.35;
-    const up=g.exit_pct_of_margin>=0;
-    later(t*1000,()=>reveal(n+1));
-    (up?[0,4,7]:[0,3,6]).forEach((s,i)=>note(hz(up?12+s:-5+s),audio.currentTime+t+i*.04,.9,.11));
-    t+=.55;
-    later(t*1000,()=>reveal(n+2));
-    (g.realised_pct_of_margin>0?[12,16,19,24]:[0,3,7]).forEach(s=>note(hz(s),audio.currentTime+t,1.6,.09));
-  }
-  later((t+1.2)*1000,()=>{stop();reveal(marks.length)});
-}
-
 function select(i){
   cur=i;const g=grids[i];stop();$("tip").style.display="none";
   $("stage").style.setProperty("--field",field(g.asset));
   [...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
   const t=pct(g.realised_pct_of_margin);
   $("big").innerHTML=t.slice(0,-1)+"<small>%</small>";
-  $("basis").textContent="on the margin the grid actually used. "+pct(g.realised_pct_of_set_margin)+" on all the margin set aside for it."+(g.open_position?" A position is still open and is not counted.":"");
+  $("second").textContent=pct(g.realised_pct_of_set_margin);
+  $("open").textContent=g.open_position?"A position is still open and is not counted.":"";
   $("facts").innerHTML=[["Market",g.asset],["Direction",style(g)],["Dates",dates(g)],["Ran for",span(g.days_running)],["Completed cycles",g.completed_cycles],["How it ended",ending(g)]]
     .map(r=>"<li><span>"+r[0]+"</span><span>"+esc(r[1])+"</span></li>").join("");
   shown=0;draw();grow();
@@ -241,24 +245,23 @@ $("plot").addEventListener("keydown",e=>{
   at=at===null?0:Math.min(marks.length-1,Math.max(0,at+d));point(at);
 });
 $("plot").addEventListener("blur",()=>{at=null;point(null)});
-$("play").addEventListener("click",play);
 let width=0;
 addEventListener("resize",()=>{if(grids.length&&$("svg").clientWidth!==width){width=$("svg").clientWidth;stop();draw();reveal(marks.length)}});
 
 fetch("stats.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   grids=d.grids.slice().sort((a,b)=>String(b.ended||"9").localeCompare(String(a.ended||"9"))||String(b.started).localeCompare(String(a.started)));
-  const [title,lead]=headline();
-  $("title").innerHTML=title;$("lead").textContent=lead;$("note").textContent=d.note;
+  $("note").textContent=d.note;
   $("stamp").textContent="Updated "+new Date(d.generated_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  if(!grids.length)return;
-  $("stage").hidden=false;$("ledger").hidden=false;
-  $("tabs").innerHTML=grids.map(g=>'<button type="button" class="tab" title="'+esc(g.label)+'">'+esc(g.asset)+'<span>'+pct(g.realised_pct_of_margin)+'</span></button>').join("");
+  if(!grids.length){$("msg").textContent="No closed grids yet. A grid appears here after it stops.";return}
+  $("msg").hidden=true;$("summary").hidden=false;$("stage").hidden=false;$("ledger").hidden=false;
+  summary();
+  $("tabs").innerHTML=grids.map(g=>'<button type="button" class="tab" title="'+esc(g.label)+'">'+esc(g.asset)+'</button>').join("");
   [...$("tabs").children].forEach((b,i)=>b.addEventListener("click",()=>select(i)));
-  $("rows").innerHTML=grids.map((g,i)=>'<tr tabindex="0" style="--field:'+field(g.asset)+'"><td title="'+esc(g.label)+'"><span class="dot"></span><strong>'+esc(g.asset)+'</strong><em>'+esc(style(g))+'</em></td><td>'+esc(dates(g))+'</td><td>'+span(g.days_running)+'</td><td>'+g.completed_cycles+'</td><td>'+esc(ending(g))+'</td><td><strong>'+pct(g.realised_pct_of_set_margin)+'</strong></td><td>'+pct(g.realised_pct_of_margin)+'</td></tr>').join("");
+  $("rows").innerHTML=grids.map((g,i)=>'<tr tabindex="0" class="m" '+paint(g.asset)+'><td title="'+esc(g.label)+'"><span class="dot"></span><strong>'+esc(g.asset)+'</strong><em>'+esc(style(g))+'</em></td><td>'+esc(dates(g))+'</td><td>'+span(g.days_running)+'</td><td>'+g.completed_cycles+'</td><td>'+esc(ending(g))+'</td><td><strong>'+pct(g.realised_pct_of_set_margin)+'</strong></td><td>'+pct(g.realised_pct_of_margin)+'</td></tr>').join("");
   [...$("rows").children].forEach((tr,i)=>{
     const go=()=>{select(i);$("stage").scrollIntoView({behavior:calm?"auto":"smooth"})};
     tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
   });
   select(0);width=$("svg").clientWidth;
-}).catch(()=>{$("title").textContent="The statistics did not load.";$("lead").textContent="Reload the page to try again. Statistics only."});
+}).catch(()=>{$("msg").hidden=false;$("msg").textContent="The statistics did not load. Reload the page to try again."});
 </script></body></html>
