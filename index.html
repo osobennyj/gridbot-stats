@@ -132,6 +132,7 @@ const dates=g=>!g.started?"":!g.ended?"since "+day(g.started):g.ended===g.starte
 const span=d=>d<2?Math.max(1,Math.round(d*24))+" h":d.toFixed(1)+" days";
 const style=g=>g.mode+(g.style==="halftake"?", half held for take":g.style==="one_take"?", one take":"");
 const ending=g=>g.ended_by||g.status;
+const closing=g=>g.ended_by==="closed by hand"?"manual close":g.ended_by||"close";   // the name of the closing bar
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let grids=[],cur=0,shown=0,marks=[],timers=[];
 // mark colours, a light and a dark step for each ticker (checked for contrast and colour blindness; every mark is also labelled)
@@ -191,8 +192,9 @@ function draw(){
     const exitY=narrow?y(Math.min(last,total))+18:y(Math.max(last,total))-8;   // side by side labels collide on a phone
     s+='<text class="strong" x="'+(ex+bw/2)+'" y="'+exitY+'" text-anchor="middle">'+pct(exit)+'</text>';
     s+='<text class="strong" x="'+(tx+bw/2)+'" y="'+(y(Math.max(total,0))-8)+'" text-anchor="middle">'+pct(total)+'</text>';
-    s+='<text x="'+(ex+bw/2)+'" y="'+ax+'" text-anchor="middle">exit</text><text x="'+(tx+bw/2)+'" y="'+ax+'" text-anchor="middle">total</text>';
-    marks.push({x:ex+bw/2,y:y(Math.max(last,total))-18,from:x1,to:x2,v:total,text:"Closing the position<br><b>"+pct(exit)+"</b>"});
+    const name=closing(g),words=narrow?name.split(" "):[name];   // two lines on a phone, so it stays clear of "total"
+    s+='<text text-anchor="middle">'+words.map((t,k)=>'<tspan x="'+(ex+bw/2)+'" y="'+(ax+k*14)+'">'+esc(t)+'</tspan>').join("")+'</text><text x="'+(tx+bw/2)+'" y="'+ax+'" text-anchor="middle">total</text>';
+    marks.push({x:ex+bw/2,y:y(Math.max(last,total))-18,from:x1,to:x2,v:total,text:"Closing the position: "+esc(name)+"<br><b>"+pct(exit)+"</b>"});
     marks.push({x:tx+bw/2,y:y(Math.max(total,0))-18,from:x2,to:w,v:total,text:"Result of the grid<br><b>"+pct(total)+"</b>"});
   }
   box.innerHTML=s+"</svg>";
