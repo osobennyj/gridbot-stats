@@ -1,269 +1,552 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grid bot results</title>
-<meta name="description" content="Closed grids from a self-hosted trading bot, step by step. Statistics only.">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzJhMjRjOSIvPjxwYXRoIGQ9Ik01IDI3di02aDd2LTZoN1Y5aDh2MTh6IiBmaWxsPSIjZmZkMzNkIi8+PC9zdmc+">
-<style>
-@font-face{font-family:"Brico";src:url(font.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{--paper:#eceef7;--ink:#16123d;--mute:#5a5780;--rule:#cfd1e6;--sheet:#fff;--step:#ffd33d;--loss:#ff9db8}
-@media(prefers-color-scheme:dark){:root{--paper:#0f0d24;--ink:#eeedfb;--mute:#a09dc6;--rule:#2c2954;--sheet:#191636}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Brico",system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
-main{max-width:1080px;margin:0 auto;padding:0 24px 56px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;font-size:15px;color:var(--mute)}
-header b{color:var(--ink);font-weight:750;font-size:17px}
-.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.m{--m:var(--l)}@media(prefers-color-scheme:dark){.m{--m:var(--d)}}
-.score{display:grid;grid-template-columns:auto 1fr;gap:16px;margin:8px 0 16px}
-.tile,.compare{background:var(--sheet);border-radius:24px;padding:22px 28px 24px}
-.num{font-size:clamp(64px,11vw,128px);line-height:.9;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.num i{font-style:normal;color:var(--mute);font-weight:400}
-.cap{font-size:16px;color:var(--mute);margin-top:10px}
-.units{display:flex;flex-wrap:wrap;gap:3px;margin-top:18px}
-.units i{width:13px;height:13px;border-radius:3px;background:var(--m)}
-.meter{display:flex;gap:4px;margin-top:18px}
-.meter i{flex:1;height:13px;min-width:20px;border-radius:3px;background:var(--m)}
-.meter i.no{background:transparent;box-shadow:inset 0 0 0 2px var(--m)}
-.compare{margin-bottom:16px}
-.legend{display:flex;gap:4px 22px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
-.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--ink)}
-.legend i.soft{opacity:.35}
-.cols{display:flex;overflow-x:auto;margin-top:10px}
-.group{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;flex:1;min-width:104px;background:none;border:0;border-radius:14px;padding:30px 6px 6px;color:inherit}
-.group:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.bars{display:block;position:relative;height:230px}
-.zero{position:absolute;left:-6px;right:-6px;height:1px;background:var(--rule)}
-.bar{position:absolute;width:38%;max-width:74px;min-height:3px;background:var(--m);border-radius:4px 4px 0 0}
-.bar.use{right:calc(50% + 1px)}.bar.set{left:calc(50% + 1px);opacity:.35}
-.bar.down{border-radius:0 0 4px 4px}
-.val{position:absolute;width:50%;font-size:clamp(13px,2vw,19px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
-.val.use{right:50%;font-weight:800}.val.set{left:50%;color:var(--mute)}
-.name{display:block;margin-top:34px;font-weight:750;font-size:18px}
-.when{display:block;color:var(--mute);font-size:14px}
-h2{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:64px 0 18px;font-weight:750}
-
-.stage{--field:#2a24c9;background:var(--field);color:#fff;border-radius:28px;padding:22px clamp(16px,3.4vw,40px) 30px;transition:background-color .35s}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;cursor:pointer}
-.tab{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;font-weight:650;font-size:16px}
-.tab[aria-pressed=true]{background:#fff;color:var(--field);border-color:#fff}
-button:focus-visible,.group:focus-visible,.plot:focus-visible,tr:focus-visible{outline:3px solid var(--step);outline-offset:3px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:30px 0 8px}
-.big{font-size:clamp(72px,11vw,128px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.big small{font-size:.38em;letter-spacing:-.02em}
-.figs{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
-.figs .cap{color:inherit;opacity:.8}
-.second{font-size:clamp(34px,5vw,58px);line-height:.9;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.facts{list-style:none;margin:0;padding:0;font-size:17px;min-width:230px}
-.facts li{display:flex;justify-content:space-between;gap:28px;padding:7px 0;border-top:1px solid rgba(255,255,255,.22)}
-.facts li span:first-child{opacity:.75}
-.facts li span:last-child{font-weight:650;text-align:right}
-.plot{position:relative;margin-top:22px;touch-action:pan-y;border-radius:8px}
-.plot svg{display:block;width:100%;overflow:visible}
-.plot text{fill:#fff;font:13px "Brico",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.plot .quiet{opacity:.7}.plot .strong{font-weight:750;font-size:15px}
-.col.off{opacity:0}.col.dim{opacity:.45}
-.tip{position:absolute;pointer-events:none;background:#fff;color:#16123d;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);display:none;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-.scroll{overflow-x:auto;background:var(--sheet);border-radius:20px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-th,td{padding:15px 18px;text-align:right;border-bottom:1px solid var(--rule)}
-th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
-th:first-child,td:first-child{text-align:left}
-tbody tr{cursor:pointer}tbody tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-td .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;background:var(--m)}
-td em{font-style:normal;color:var(--mute);margin-left:8px;font-size:15px}
-td strong{font-weight:750}
-
-footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:20px;font-size:14px;color:var(--mute);max-width:46em}
-.empty{background:var(--sheet);border-radius:20px;padding:28px}
-@media(max-width:760px){.facts{width:100%}.stage{border-radius:20px}.score{grid-template-columns:1fr}.tile,.compare{border-radius:20px;padding:18px 16px 20px}
-  .bar{width:44%}.group{min-width:96px;padding-inline:2px}
-  th,td{padding:13px 8px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}
-  th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),td em{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main>
-<header><b>Grid bot results</b><span id="stamp"></span></header>
-<h1 class="hidden">Grid bot results: closed grids</h1>
-<p class="empty" id="msg">Loading the results</p>
-
-<div id="summary" hidden>
-  <div class="score">
-    <div class="tile"><div class="num" id="wins"></div><div class="cap">grids in profit</div><div class="meter" id="meter"></div></div>
-    <div class="tile"><div class="num" id="cycles"></div><div class="cap">completed cycles, one square each</div><div class="units" id="units"></div></div>
-  </div>
-  <section class="compare" aria-label="Result of each grid">
-    <div class="legend"><span><i></i>on margin in use</span><span><i class="soft"></i>on margin set aside</span></div>
-    <div class="cols" id="cols"></div>
-  </section>
-</div>
-
-<section class="stage" id="stage" hidden>
-  <div class="tabs" id="tabs" role="group" aria-label="Choose a grid"></div>
-  <div class="top">
-    <div><div class="figs">
-      <div><div class="big" id="big"></div><div class="cap">on margin in use</div></div>
-      <div><div class="second" id="second"></div><div class="cap">on margin set aside</div></div>
-    </div><div class="cap" id="open"></div></div>
-    <ul class="facts" id="facts"></ul>
-  </div>
-  <div class="plot" id="plot" tabindex="0"><div id="svg"></div><div class="tip" id="tip"></div></div>
-</section>
-
-<section id="ledger" hidden>
-  <h2>Every grid, side by side</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>Grid</th><th>Dates</th><th>Ran for</th><th>Cycles</th><th>How it ended</th><th>On margin<br>set aside</th><th>On margin<br>in use</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
-</section>
-
-<footer id="note"></footer>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pct=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+"%";
-const FIELDS={MU:"#2a24c9",HYPE:"#05624e",GOOGL:"#a33b0c"},SPARE=["#7d1b5c","#075a75","#4b2a8f","#8a2331"];
-const field=a=>FIELDS[a]||SPARE[[...a].reduce((n,c)=>n+c.charCodeAt(0),0)%SPARE.length];
-const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
-const dates=g=>!g.started?"":!g.ended?"since "+day(g.started):g.ended===g.started?day(g.started):
-  (g.ended.slice(0,7)===g.started.slice(0,7)?+g.started.slice(8):day(g.started))+"\u2013"+day(g.ended);
-const span=d=>d<2?Math.max(1,Math.round(d*24))+" h":d.toFixed(1)+" days";
-const style=g=>g.mode+(g.style==="halftake"?", half held for take":g.style==="one_take"?", one take":"");
-const ending=g=>g.ended_by||g.status;
-const closing=g=>g.ended_by==="closed by hand"?"manual close":g.ended_by||"close";   // the name of the closing bar
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let grids=[],cur=0,shown=0,marks=[],timers=[];
-// mark colours, a light and a dark step for each ticker (checked for contrast and colour blindness; every mark is also labelled)
-const MARKS={MU:["#4a3fe0","#7a72f5"],HYPE:["#0a8f6c","#159a78"],GOOGL:["#d4581a","#d9682c"]},MORE=[["#b0327f","#cc549b"],["#1583a8","#2a93b8"]];
-const paint=a=>{const c=MARKS[a]||MORE[[...a].reduce((n,x)=>n+x.charCodeAt(0),0)%MORE.length];return 'style="--l:'+c[0]+';--d:'+c[1]+'"'};
-
-function summary(){
-  const past=[...grids].reverse(),closed=past.filter(g=>g.status==="stopped"),up=closed.filter(g=>g.realised_pct_of_margin>0).length;
-  $("wins").innerHTML=up+"<i>/"+closed.length+"</i>";
-  $("meter").innerHTML=closed.map(g=>'<i class="m'+(g.realised_pct_of_margin>0?"":" no")+'" '+paint(g.asset)+' title="'+esc(g.asset)+'"></i>').join("");
-  $("cycles").textContent=past.reduce((a,g)=>a+g.completed_cycles,0);
-  $("units").innerHTML=past.map(g=>('<i class="m" '+paint(g.asset)+' title="'+esc(g.asset)+'"></i>').repeat(g.completed_cycles)).join("");
-  const vals=past.flatMap(g=>[g.realised_pct_of_margin,g.realised_pct_of_set_margin]).concat(0),hi=Math.max(...vals),lo=Math.min(...vals),room=(hi-lo)||1;
-  const at=v=>(hi-v)/room*100;
-  const bar=(v,k)=>'<span class="bar '+k+(v<0?" down":"")+'" style="top:'+at(Math.max(v,0))+'%;height:'+Math.abs(v)/room*100+'%"></span>'+
-    '<span class="val '+k+'" style="'+(v<0?"top:calc("+at(v)+"% + 4px)":"bottom:calc("+(100-at(v))+"% + 6px)")+'">'+pct(v)+'</span>';
-  $("cols").innerHTML=past.map(g=>'<button type="button" class="group m" '+paint(g.asset)+' data-i="'+grids.indexOf(g)+'" title="'+esc(g.label)+'" aria-label="'+esc(g.asset)+", "+esc(dates(g))+": "+pct(g.realised_pct_of_margin)+" on margin in use, "+pct(g.realised_pct_of_set_margin)+' on margin set aside">'+
-    '<span class="bars"><span class="zero" style="top:'+at(0)+'%"></span>'+bar(g.realised_pct_of_margin,"use")+bar(g.realised_pct_of_set_margin,"set")+'</span><span class="name">'+esc(g.asset)+'</span><span class="when">'+esc(dates(g))+'</span></button>').join("");
-  [...$("cols").children].forEach(b=>b.addEventListener("click",()=>{select(+b.dataset.i);$("stage").scrollIntoView({behavior:calm?"auto":"smooth"})}));
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b5d3f" />
+  <title>Perpetual Grid Bot: results</title>
+  <meta name="description" content="Closed grids from my own grid bot, cycle by cycle. Statistics only." />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMGI1ZDNmIi8+PHBhdGggZD0iTTUgNmg3djE3SDV6IiBmaWxsPSIjZmZlMDRhIi8+PHBhdGggZD0iTTEzLjUgMTFIMjB2MTJoLTYuNTAweiIgZmlsbD0iI2ZmNWEzYyIvPjxwYXRoIGQ9Ik0yMS41MDAgOEgyN3YxNWgtNS41MDB6IiBmaWxsPSIjOWFkOWZmIi8+PHBhdGggZD0iTTIgMjNoMjh2NEgyeiIgZmlsbD0iI2ZmYjNkNCIvPjwvc3ZnPgo=" />
+  <link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+/* Same look as the Live and Demo pages of my portfolio. */
+@font-face {
+  font-family: "Anybody";
+  src: url("font.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
 }
-
-function draw(){
-  const g=grids[cur],box=$("svg"),w=Math.max(280,box.clientWidth),narrow=w<600,h=narrow?230:320;
-  const steps=g.steps,total=g.realised_pct_of_margin,exit=g.exit_pct_of_margin,last=steps.length?steps[steps.length-1]:0;
-  const vals=steps.concat([0,total]),hiData=Math.max(...vals),loData=Math.min(...vals);
-  const raw=(hiData-loData||1)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),tick=[1,2,2.5,5,10].map(m=>m*mag).find(t=>t>=raw);
-  const lo=Math.floor(loData/tick)*tick,hi=Math.ceil((hiData+tick*.35)/tick)*tick;
-  const left=narrow?40:52,right=4,top=14,bottom=34,y=v=>top+(hi-v)/(hi-lo)*(h-top-bottom);
-  const endW=exit===null?0:Math.max(narrow?54:96,0),gap=exit===null?0:(narrow?8:18);
-  const plotW=w-left-right-endW*2-gap,cw=plotW/Math.max(steps.length,1),pad=cw>6?2:cw>3?1:0;
-  let s='<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" role="img" aria-label="'+esc(g.asset)+': total after each of '+steps.length+' cycles, ending at '+pct(total)+'">';
-  s+='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ff9db8"/><rect width="2.5" height="7" fill="#a3123f"/></pattern></defs>';
-  for(let v=lo;v<=hi+tick/1000;v+=tick){
-    const z=Math.abs(v)<tick/1000;
-    s+='<line x1="'+left+'" x2="'+w+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#fff" stroke-opacity="'+(z?.7:.14)+'"/>';
-    s+='<text class="quiet" x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(+v.toFixed(2))+'%</text>';
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --green: #0b5d3f;
+  --deep: #074530;
+  --pink: #ffb3d4;
+  --lemon: #ffe04a;
+  --tomato: #ff5a3c;
+  --sky: #9ad9ff;
+  --ink: #06291d;
+  --mint: #e9f5ee;
+  --line: #c9d8d0;
+  --loss: #b3260e;
+  --blue: #1c6fa8;
+  --text: "Familjen Grotesk", Arial, sans-serif;
+  --display: "Anybody", "Arial Black", sans-serif;
+  --side: max(20px, calc(50% - 560px));
+}
+@media (min-width: 760px) {
+  :root {
+    --side: max(40px, calc(50% - 560px));
   }
-  marks=[];
-  const bar=(x,bw,a,b,cls,fill,i)=>{
-    const ya=y(Math.max(a,b)),hh=Math.max(2,Math.abs(y(a)-y(b)));
-    return '<rect class="'+cls+'" data-i="'+i+'" x="'+x.toFixed(2)+'" y="'+ya.toFixed(2)+'" width="'+Math.max(.8,bw).toFixed(2)+'" height="'+hh.toFixed(2)+'" rx="'+Math.min(3,bw/4).toFixed(2)+'"'+' fill="'+fill+'"/>';
-  };
-  steps.forEach((v,i)=>{
-    const x=left+i*cw;
-    s+=bar(x+pad/2,cw-pad,0,v,"col","#ffd33d",i);
-    marks.push({x:x+cw/2,y:y(v),from:x,to:x+cw,v:v,text:"Cycle "+(i+1)+" of "+steps.length+"<br><b>"+pct(v)+"</b> in total, "+pct(v-(i?steps[i-1]:0))+" this one"});
-  });
-  const ax=h-bottom+22;
-  if(steps.length){
-    s+='<text class="quiet" x="'+left+'" y="'+ax+'">cycle 1</text>';
-    if(steps.length>1)s+='<text class="quiet" x="'+(left+plotW)+'" y="'+ax+'" text-anchor="end">cycle '+steps.length+'</text>';
-  }else s+='<text x="'+(left+8)+'" y="'+(y(0)-10)+'">No completed cycles</text>';
-  if(exit!==null){
-    const n=steps.length,x1=left+plotW+gap,x2=x1+endW,bw=endW-(narrow?8:18),ex=x1+(endW-bw)/2,tx=x2+(endW-bw)/2;
-    s+=bar(ex,bw,last,total,"col",exit<0?"url(#hatch)":"#fff",n);
-    s+=bar(tx,bw,0,total,"col","#ffd33d",n+1);
-    const exitY=narrow?y(Math.min(last,total))+18:y(Math.max(last,total))-8;   // side by side labels collide on a phone
-    s+='<text class="strong" x="'+(ex+bw/2)+'" y="'+exitY+'" text-anchor="middle">'+pct(exit)+'</text>';
-    s+='<text class="strong" x="'+(tx+bw/2)+'" y="'+(y(Math.max(total,0))-8)+'" text-anchor="middle">'+pct(total)+'</text>';
-    const name=closing(g),words=narrow?name.split(" "):[name];   // two lines on a phone, so it stays clear of "total"
-    s+='<text text-anchor="middle">'+words.map((t,k)=>'<tspan x="'+(ex+bw/2)+'" y="'+(ax+k*14)+'">'+esc(t)+'</tspan>').join("")+'</text><text x="'+(tx+bw/2)+'" y="'+ax+'" text-anchor="middle">total</text>';
-    marks.push({x:ex+bw/2,y:y(Math.max(last,total))-18,from:x1,to:x2,v:total,text:"Closing the position: "+esc(name)+"<br><b>"+pct(exit)+"</b>"});
-    marks.push({x:tx+bw/2,y:y(Math.max(total,0))-18,from:x2,to:w,v:total,text:"Result of the grid<br><b>"+pct(total)+"</b>"});
+}
+
+.sh,
+.sh *,
+.sh *::before,
+.sh *::after {
+  box-sizing: border-box;
+}
+body.sh {
+  margin: 0;
+  background: var(--mint);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+.sh a {
+  color: inherit;
+}
+.sh button,
+.sh input,
+.sh select,
+.sh textarea {
+  font: inherit;
+  color: inherit;
+}
+.sh button {
+  cursor: pointer;
+}
+.sh :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.sh :is(p, h1, h2, h3, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.sh :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.sh [hidden] {
+  display: none !important;
+}
+.sh .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sh .d {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 92%;
+  line-height: 1;
+}
+/* The display font draws tiny plus and minus signs, so signs use the text font. */
+.sh .s {
+  font-family: var(--text);
+  font-weight: 700;
+  line-height: 0;
+}
+
+.sh-top {
+  background: var(--green);
+  padding: 6px var(--side);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sh-head {
+  padding: 26px var(--side);
+  border-bottom: 10px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px 56px;
+}
+.sh-head h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 94%;
+  font-size: clamp(50px, 8.1vw, 104px);
+  line-height: 0.96;
+}
+.sh-head h1 span {
+  display: block;
+}
+.sh-head > div {
+  flex: 1 1 320px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  line-height: 1.35;
+}
+.sh-tag {
+  display: inline-flex;
+  flex-direction: column;
+  background: #fff;
+  padding: 7px 12px 8px;
+}
+.sh-tag b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 100%;
+  font-size: 19px;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sh-tag b::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2.5px solid var(--green);
+}
+.sh-tag.live b::before {
+  background: var(--green);
+}
+.sh-tag span {
+  font-size: 16px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.sh-main {
+  padding: 28px var(--side) 44px;
+}
+.sh-main h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 92%;
+  font-size: 30px;
+  line-height: 1.05;
+  margin: 44px 0 16px;
+  text-wrap: balance;
+}
+.sh-main > :first-child > h2:first-child {
+  margin-top: 0;
+}
+.sh-main h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 92%;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.sh-note {
+  margin-top: 36px !important;
+  max-width: 70ch;
+  font-size: 16px;
+}
+.sh-card {
+  background: #fff;
+  padding: 18px 16px 20px;
+}
+
+.sh-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+.sh-nums p {
+  line-height: 1.25;
+}
+.sh-nums .d {
+  display: block;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.sh-btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  font-weight: 700 !important;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sh-btn:hover {
+  background: var(--lemon);
+}
+.sh-btn[aria-pressed="true"],
+.sh-btn.ink {
+  background: var(--ink);
+  color: #fff;
+}
+.sh-btn.ink:hover {
+  background: var(--green);
+}
+
+.sh .lemon {
+  background: var(--lemon);
+}
+
+@media (min-width: 900px) {
+  .sh-head {
+    padding-top: 56px;
+    padding-bottom: 52px;
+    border-bottom-width: 14px;
   }
-  box.innerHTML=s+"</svg>";
-  reveal(shown);
+  .sh-head p {
+    font-size: 20px;
+  }
+  .sh-main {
+    padding-top: 56px;
+    padding-bottom: 80px;
+  }
+  .sh-main h2 {
+    font-size: 42px;
+    margin: 72px 0 22px;
+  }
+  .sh-note {
+    margin-top: 56px !important;
+  }
+  .sh-card {
+    padding: 28px 32px 30px;
+  }
+  .sh-nums {
+    gap: 16px 56px;
+  }
+  .sh-nums .d {
+    font-size: 66px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh * {
+    transition: none !important;
+  }
 }
 
-function reveal(n){shown=n;document.querySelectorAll("#svg .col").forEach(r=>r.classList.toggle("off",+r.dataset.i>=n));
-  document.querySelectorAll("#svg text.strong").forEach(t=>t.style.opacity=n>=marks.length?1:0)}
-function stop(){timers.forEach(clearTimeout);timers=[]}
-function later(ms,f){timers.push(setTimeout(f,ms))}
-function grow(){
-  stop();const n=marks.length;
-  if(calm){reveal(n);return}
-  const each=Math.min(60,900/Math.max(n,1));reveal(0);
-  for(let i=1;i<=n;i++)later(i*each,()=>reveal(i));
+.sh-top { color: #fff; font-weight: 700; min-height: 60px; gap: 16px; }
+.sh-top span:last-child { font-weight: 400; text-align: right; }
+
+/* Every grid as a pair of columns. A column picks its grid. */
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.key i { display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -1px; border: 3px solid var(--ink); background: var(--ink); }
+.key i.out { background: #fff; }
+.cols { display: flex; margin-top: 8px; overflow-x: auto; }
+.sh .group { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-start; min-width: 130px; background: none; border: 0; padding: 34px 0 8px; text-align: center; }
+.sh .group:hover, .sh .group[aria-pressed="true"] { background: var(--mint); }
+.bars { display: block; position: relative; height: 230px; }
+.zero { position: absolute; left: 0; right: 0; height: 3px; margin-top: -1px; background: var(--ink); }
+.bar { position: absolute; width: 46%; max-width: 84px; min-height: 5px; background: var(--c); }
+.bar.inuse { right: calc(50% + 2px); }
+.bar.aside { left: calc(50% + 2px); background: #fff; border: 3px solid var(--c); }
+.val { position: absolute; width: 46%; max-width: 84px; display: flex; justify-content: center; font-size: 18px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.val.inuse { right: calc(50% + 2px); font-weight: 700; }
+.val.aside { left: calc(50% + 2px); }
+.sh :is(.val, td, .tip) .s { font: inherit; }
+.sh-head h1 { line-height: 1.06; }
+.name { display: block; margin-top: 34px; font-size: 20px; }
+.when { display: block; font-size: 16px; font-weight: 400; line-height: 1.2; margin-top: 5px; }
+@media (max-width: 999px) { .val { font-size: 16px; } }
+@media (max-width: 759px) {
+  .sh .group { min-width: 58px; }
+  .cols { margin-inline: -8px; }
+  .bars { height: 180px; }
+  .bar.inuse { left: 18%; right: 18%; width: auto; max-width: none; }
+  .val { font-size: clamp(14px, 4.2vw, 16px); }
+  .val.inuse { left: 0; right: 0; width: auto; max-width: none; }
+  .sh .aside, .key { display: none; }
+  .name { font-size: 17px; }
 }
-function select(i){
-  cur=i;const g=grids[i];stop();$("tip").style.display="none";
-  $("stage").style.setProperty("--field",field(g.asset));
-  [...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
-  const t=pct(g.realised_pct_of_margin);
-  $("big").innerHTML=t.slice(0,-1)+"<small>%</small>";
-  $("second").textContent=pct(g.realised_pct_of_set_margin);
-  $("open").textContent=g.open_position?"A position is still open and is not counted.":"";
-  $("facts").innerHTML=[["Market",g.asset],["Direction",style(g)],["Dates",dates(g)],["Ran for",span(g.days_running)],["Completed cycles",g.completed_cycles],["How it ended",ending(g)]]
-    .map(r=>"<li><span>"+r[0]+"</span><span>"+esc(r[1])+"</span></li>").join("");
-  shown=0;draw();grow();
+.plot { position: relative; touch-action: pan-y; }
+.tip { position: absolute; display: none; pointer-events: none; background: #fff; border: 3px solid var(--ink); padding: 6px 11px 8px; font-size: 16px; line-height: 1.3; white-space: nowrap; transform: translate(-50%, -100%); font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover > * { background: var(--lemon); }
+/* ---- results ---- */
+    .chip { display: inline-block; flex: none; width: 13px; height: 13px; outline: 2px solid #fff; }
+    .score { display: flex; flex-wrap: wrap; gap: 22px 64px; align-items: flex-end; }
+    .score > div:last-child { flex: 1 1 320px; min-width: 0; }
+    #squares svg, #chart svg { display: block; width: 100%; height: auto; }
+    #squares + p { margin-top: 10px; }
+    #tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pick { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 13px 7px; }
+    .pick b { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+    .pick span { font-size: 16px; font-weight: 400; }
+    .detail { margin-top: 16px; }
+    .res { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 40px; line-height: 1.25; }
+    .res .d { display: block; font-stretch: 88%; }
+    #use { font-size: clamp(56px, 8vw, 96px); } #set { font-size: clamp(34px, 4.4vw, 52px); }
+    #chart { margin: 22px 0 16px; }
+    #chart text { font: 15px var(--text); fill: var(--ink); }
+    #facts { margin-top: 14px; display: grid; gap: 0 48px; }
+    #facts div { display: flex; justify-content: space-between; gap: 16px; border-top: 2px solid var(--line); padding: 8px 0; }
+    #facts dd { font-weight: 700; text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { text-align: left; }
+    th .d { display: flex; align-items: center; gap: 9px; font-size: 22px; }
+    .use { font-weight: 700; }
+    .legend { margin: -6px 0 14px !important; }
+    /* Phones: every grid is a small block instead of a table that runs off the screen. */
+    @media (max-width: 759px) {
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      table, tbody { display: block; }
+      tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; border-top: 3px solid var(--ink); padding: 12px 0; }
+      tr:last-child { border-bottom: 3px solid var(--ink); }
+      th { grid-area: 1 / 1; } .use { grid-area: 1 / 2; font: 900 22px/1.1 var(--display); font-stretch: 88%; }
+      .set { grid-area: 2 / 2; text-align: right; } .dates { grid-area: 2 / 1; } .end { grid-area: 3 / 1; } .wide { display: none; }
+    }
+    @media (min-width: 760px) {
+      .legend { display: none; }
+      #facts { grid-template-columns: 1fr 1fr; }
+      #chart text { font-size: 17px; }
+      table { background: #fff; }
+      th, td { padding: 14px; border-bottom: 2px solid var(--line); }
+      thead th { border-bottom: 4px solid var(--ink); }
+      .n { text-align: right; }
+    }
+  </style>
+</head>
+<body class="sh">
+  <header class="sh-top"><span>Grid bot results</span><span id="stamp"></span></header>
+  <main>
+    <section class="sh-head lemon">
+      <h1><span>Perpetual</span> <span>Grid Bot</span></h1>
+      <div>
+        <p class="sh-tag live"><b>Live</b><span>published by the bot itself</span></p>
+        <p>Real results of grids I ran with my own money. A grid appears here once it has stopped.</p>
+      </div>
+    </section>
+    <div class="sh-main">
+      <p class="sh-card" id="msg">Loading the results</p>
+      <div id="results" hidden>
+        <section class="score" aria-label="Summary">
+          <div class="sh-nums"><p><span class="d" id="wins"></span>grids in profit</p><p><span class="d" id="cycles"></span>completed cycles</p></div>
+          <div><div id="squares"></div><p>One square is one completed cycle. The grid you pick stays bright.</p></div>
+        </section>
+        <section>
+          <h2>How each grid ended</h2>
+          <div class="sh-card">
+            <p class="key"><span><i></i>on the margin in use</span><span><i class="out"></i>on the margin set aside</span></p>
+            <div class="cols" id="cols"></div>
+          </div>
+        </section>
+        <section id="pick">
+          <h2>Pick a grid</h2>
+          <div id="tabs" role="group" aria-label="Grids"></div>
+          <div class="sh-card detail" aria-live="polite">
+            <div class="res"><p><span class="d" id="use"></span>on the margin in use</p><p><span class="d" id="set"></span>on the margin set aside</p></div>
+            <div class="plot" id="plot" tabindex="0" role="group" aria-label="Chart, cycle by cycle. Left and right arrow keys step through it."><div id="chart"></div><div class="tip" id="tip" role="status"></div></div>
+            <p id="story"></p>
+            <dl id="facts"></dl>
+          </div>
+        </section>
+        <section>
+          <h2>Every grid, side by side</h2>
+          <p class="legend">Large figure: on the margin in use. Small one: on the margin set aside.</p>
+          <table>
+            <thead><tr><th scope="col">Grid</th><th scope="col">Dates</th><th scope="col" class="n">Ran for</th><th scope="col" class="n">Cycles</th><th scope="col">How it ended</th><th scope="col" class="n">Set aside</th><th scope="col" class="n">In use</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </section>
+      </div>
+      <p class="sh-note" id="note"></p>
+    </div>
+  </main>
+  <script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const abs = (v) => Math.abs(v).toFixed(2) + "%";
+const sign = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "");
+const pct = (v) => (sign(v) ? '<span class="s">' + sign(v) + "</span>" : "") + abs(v);
+const plain = (v) => sign(v) + abs(v);
+const day = (s) => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dates = (g) => !g.started ? "" : !g.ended ? "since " + day(g.started) : g.ended === g.started ? day(g.started)
+  : (g.ended.slice(0, 7) === g.started.slice(0, 7) ? +g.started.slice(8) : day(g.started)) + "\u2013" + day(g.ended);
+const span = (d) => d < 2 ? Math.max(1, Math.round(d * 24)) + " h" : d.toFixed(1) + " days";
+const style = (g) => g.mode + (g.style === "halftake" ? ", half held for take" : g.style === "one_take" ? ", one take" : "");
+const ending = (g) => g.ended_by || g.status;
+// One colour per ticker. Every mark also carries the ticker's name. 
+const KNOWN = { MU: "#1c6fa8", HYPE: "#0b5d3f", BTC: "#ff5a3c" }, SPARE = ["#8a3ffc", "#a35a00", "#b0246e", "#06291d"];
+const color = (a) => KNOWN[a] || SPARE[[...a].reduce((n, c) => n + c.charCodeAt(0), 0) % SPARE.length];
+const chip = (a) => '<i class="chip" style="background:' + color(a) + '"></i>';
+// Tickers I chose not to show here.
+const HIDDEN = ["GOOGL"];
+let grids = [], cur = 0, marks = [], at = null;
+
+function summary() {
+  const closed = grids.filter((g) => g.status === "stopped");
+  $("wins").textContent = closed.filter((g) => g.realised_pct_of_margin > 0).length + "/" + closed.length;
+  $("cycles").textContent = grids.reduce((n, g) => n + g.completed_cycles, 0);
 }
 
-function point(i){
-  const tip=$("tip");
-  document.querySelectorAll("#svg .col").forEach(r=>r.classList.toggle("dim",i!==null&&+r.dataset.i!==i));
-  if(i===null){tip.style.display="none";return}
-  const m=marks[i],w=$("plot").clientWidth;
-  tip.innerHTML=m.text;tip.style.display="block";
-  const half=tip.offsetWidth/2;
-  tip.style.left=Math.min(w-half,Math.max(half,m.x))+"px";tip.style.top=(m.y-10)+"px";
+function compare() {
+  const past = grids.map((g, i) => [g, i]).reverse();
+  const all = past.flatMap(([g]) => [g.realised_pct_of_margin, g.realised_pct_of_set_margin]).concat(0);
+  const hi = Math.max(...all), room = hi - Math.min(...all) || 1, y = (v) => (hi - v) / room * 100;
+  const bar = (v, k) => '<span class="bar ' + k + '" style="' + (v < 0 ? "top:" + y(0) : "bottom:" + (100 - y(0))) + "%;height:" + Math.abs(v) / room * 100 + '%"></span>' +
+    '<span class="val ' + k + '" style="' + (v < 0 ? "top:calc(" + y(v) + "% + 6px)" : "bottom:calc(" + (100 - y(v)) + "% + 6px)") + '">' + pct(v) + "</span>";
+  $("cols").innerHTML = past.map(([g, i]) => '<button type="button" class="group" data-i="' + i + '" style="--c:' + color(g.asset) + '" title="' + esc(g.label) + '" aria-label="' + esc(g.asset) + ", " + esc(dates(g)) + ": " + plain(g.realised_pct_of_margin) + " on the margin in use, " + plain(g.realised_pct_of_set_margin) + ' on the margin set aside"><span class="bars">' +
+    bar(g.realised_pct_of_margin, "inuse") + bar(g.realised_pct_of_set_margin, "aside") + '<span class="zero" style="top:' + y(0) + '%"></span></span><span class="name d">' + esc(g.asset) + '</span><span class="when">' + esc(dates(g)) + "</span></button>").join("");
+  [...$("cols").children].forEach((b) => b.addEventListener("click", () => open(+b.dataset.i)));
 }
-let at=null;
-$("plot").addEventListener("pointermove",e=>{
-  if(shown<marks.length)return;
-  const x=e.clientX-$("svg").getBoundingClientRect().left,i=marks.findIndex(m=>x>=m.from&&x<m.to);
-  at=i<0?null:i;point(at);
+
+function squares() {
+  const total = grids.reduce((n, g) => n + g.completed_cycles, 0), box = $("squares");
+  const wide = box.clientWidth > 420, cols = Math.max(wide ? 40 : 20, Math.ceil(Math.sqrt(total * (wide ? 7 : 1.7)))), side = 0.78;
+  let n = 0;
+  const paths = grids.map((g, i) => {
+    let d = "";
+    for (let k = 0; k < g.completed_cycles; k++, n++) d += "M" + (n % cols) + " " + Math.floor(n / cols) + "h" + side + "v" + side + "h-" + side + "z";
+    return '<path d="' + d + '" fill="' + color(g.asset) + '" opacity="' + (i === cur ? 1 : 0.28) + '"/>';
+  }).join("");
+  box.innerHTML = '<svg viewBox="0 0 ' + (cols - 0.22) + " " + (Math.max(1, Math.ceil(total / cols)) - 0.22) + '" role="img" aria-label="' + total + ' squares, one for each completed cycle">' + paths + "</svg>";
+}
+
+function draw() {
+  const g = grids[cur], box = $("chart"), W = Math.max(280, box.clientWidth), small = W < 600, H = small ? 250 : 360;
+  const L = small ? 46 : 58, E = small ? 40 : 90, GAP = small ? 8 : 24, T = 12, B = H - 28;
+  const steps = g.steps, last = steps.length ? steps[steps.length - 1] : 0, total = g.realised_pct_of_margin, exit = g.exit_pct_of_margin;
+  const values = steps.concat([0, total]), hi = Math.max(...values), lo = Math.min(...values), room = hi - lo || 1;
+  const y = (v) => T + (hi - v) / room * (B - T), xE = W - 2 * E - GAP, step = (xE - GAP - L) / Math.max(1, steps.length), bw = step > 5 ? step - 1.5 : step * 0.8;
+  const bar = (x, w, a, b) => { const p = y(Math.max(a, b)), q = Math.max(y(Math.min(a, b)), p + 1); return "M" + x.toFixed(1) + " " + p.toFixed(1) + "h" + w.toFixed(1) + "V" + q.toFixed(1) + "h-" + w.toFixed(1) + "z"; };
+  const raw = room / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), tick = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" height="' + H + '" role="img" aria-label="' + esc(g.asset) + ": " + steps.length + " cycles earned " + plain(last) + ", the grid ended at " + plain(total) + '">';
+  for (let v = Math.ceil(lo / tick) * tick; v <= hi + 1e-9; v += tick) {
+    const zero = Math.abs(v) < 1e-9, label = (v < 0 && !zero ? "\u2212" : "") + Math.abs(+v.toFixed(2)) + "%";
+    s += '<path d="M' + L + " " + y(v).toFixed(1) + "H" + W + '" stroke="#06291d" stroke-width="' + (zero ? 2.5 : 1.5) + '" stroke-opacity="' + (zero ? 1 : 0.22) + '"/><text x="0" y="' + (y(v) + 5).toFixed(1) + '">' + label + "</text>";
+  }
+  s += '<path d="' + steps.map((v, i) => bar(L + i * step, bw, 0, v)).join("") + '" fill="' + color(g.asset) + '"/>';
+  if (typeof exit === "number") s += '<path d="' + bar(xE, E - 4, last, total) + '" fill="' + (exit < 0 ? "#ffb3d4" : "#ffe04a") + '" stroke="#06291d" stroke-width="2.5"/><text x="' + (xE + E / 2 - 2) + '" y="' + (H - 3) + '" text-anchor="middle">exit</text>';
+  s += '<path d="' + bar(xE + E + GAP / 2, E - 4, 0, total) + '" fill="#06291d"/><text x="' + (xE + E * 1.5 + GAP / 2 - 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-weight="700">total</text>';
+  marks = steps.map((v, i) => ({ x: L + i * step + bw / 2, y: y(Math.max(v, 0)), from: L + i * step, to: L + (i + 1) * step, text: "Cycle " + (i + 1) + " of " + steps.length + "<br><b>" + pct(v) + "</b> in total, " + pct(v - (i ? steps[i - 1] : 0)) + " this one" }));
+  if (typeof exit === "number") marks.push({ x: xE + E / 2, y: y(Math.max(last, total)), from: xE, to: xE + E, text: "Closing the position: " + esc(ending(g)) + "<br><b>" + pct(exit) + "</b>" });
+  marks.push({ x: xE + E * 1.5 + GAP / 2, y: y(Math.max(total, 0)), from: xE + E, to: W + 1, text: "Result of the grid<br><b>" + pct(total) + "</b>" });
+  s += '<path id="hair" d="" stroke="#06291d" stroke-width="2.5"/>';
+  point(null);
+  box.innerHTML = s + '<text x="' + L + '" y="' + (H - 3) + '">' + steps.length + " cycles</text></svg>";
+}
+
+function point(i) {
+  const tip = $("tip"), hair = $("hair");
+  at = i;
+  if (i === null) { tip.style.display = "none"; if (hair) hair.setAttribute("d", ""); return; }
+  const m = marks[i], w = $("plot").clientWidth;
+  tip.innerHTML = m.text; tip.style.display = "block";
+  const half = tip.offsetWidth / 2;
+  tip.style.left = Math.min(w - half, Math.max(half, m.x)) + "px"; tip.style.top = (m.y - 14) + "px";
+  hair.setAttribute("d", "M" + m.x.toFixed(1) + " " + (m.y - 14).toFixed(1) + "V" + m.y.toFixed(1));
+}
+$("plot").addEventListener("pointermove", (e) => {
+  const x = e.clientX - $("chart").getBoundingClientRect().left, i = marks.findIndex((m) => x >= m.from && x < m.to);
+  point(i < 0 ? null : i);
 });
-$("plot").addEventListener("pointerleave",()=>{at=null;point(null)});
-$("plot").addEventListener("keydown",e=>{
-  const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
-  if(!d||!marks.length)return;
-  e.preventDefault();stop();reveal(marks.length);
-  at=at===null?0:Math.min(marks.length-1,Math.max(0,at+d));point(at);
+$("plot").addEventListener("pointerleave", () => point(null));
+$("plot").addEventListener("blur", () => point(null));
+$("plot").addEventListener("keydown", (e) => {
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (!d || !marks.length) return;
+  e.preventDefault();
+  point(at === null ? (d > 0 ? 0 : marks.length - 1) : Math.min(marks.length - 1, Math.max(0, at + d)));
 });
-$("plot").addEventListener("blur",()=>{at=null;point(null)});
-let width=0;
-addEventListener("resize",()=>{if(grids.length&&$("svg").clientWidth!==width){width=$("svg").clientWidth;stop();draw();reveal(marks.length)}});
+function open(i) {
+  select(i);
+  $("pick").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 
-fetch("stats.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
-  grids=d.grids.slice().sort((a,b)=>String(b.ended||"9").localeCompare(String(a.ended||"9"))||String(b.started).localeCompare(String(a.started)));
-  $("note").textContent=d.note;
-  $("stamp").textContent="Updated "+new Date(d.generated_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  if(!grids.length){$("msg").textContent="No closed grids yet. A grid appears here after it stops.";return}
-  $("msg").hidden=true;$("summary").hidden=false;$("stage").hidden=false;$("ledger").hidden=false;
-  summary();
-  $("tabs").innerHTML=grids.map(g=>'<button type="button" class="tab" title="'+esc(g.label)+'">'+esc(g.asset)+'</button>').join("");
-  [...$("tabs").children].forEach((b,i)=>b.addEventListener("click",()=>select(i)));
-  $("rows").innerHTML=grids.map((g,i)=>'<tr tabindex="0" class="m" '+paint(g.asset)+'><td title="'+esc(g.label)+'"><span class="dot"></span><strong>'+esc(g.asset)+'</strong><em>'+esc(style(g))+'</em></td><td>'+esc(dates(g))+'</td><td>'+span(g.days_running)+'</td><td>'+g.completed_cycles+'</td><td>'+esc(ending(g))+'</td><td><strong>'+pct(g.realised_pct_of_set_margin)+'</strong></td><td>'+pct(g.realised_pct_of_margin)+'</td></tr>').join("");
-  [...$("rows").children].forEach((tr,i)=>{
-    const go=()=>{select(i);$("stage").scrollIntoView({behavior:calm?"auto":"smooth"})};
-    tr.addEventListener("click",go);tr.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
-  });
-  select(0);width=$("svg").clientWidth;
-}).catch(()=>{$("msg").hidden=false;$("msg").textContent="The statistics did not load. Reload the page to try again."});
-</script></body></html>
+function select(i) {
+  cur = i;
+  const g = grids[i], last = g.steps.length ? g.steps[g.steps.length - 1] : 0, exit = g.exit_pct_of_margin;
+  [...$("tabs").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  [...$("cols").children].forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+  $("use").innerHTML = pct(g.realised_pct_of_margin);
+  $("use").style.color = g.realised_pct_of_margin < 0 ? "var(--loss)" : "var(--green)";
+  $("set").innerHTML = pct(g.realised_pct_of_set_margin);
+  $("story").textContent = "The cycles earned " + abs(last) + "." + (typeof exit === "number" ? " Closing the position " + (exit < 0 ? "cost " : "added ") + abs(exit) + "." : "") + (g.open_position ? " A position is still open and is not counted." : "");
+  $("facts").innerHTML = [["Direction", style(g)], ["Ran for", span(g.days_running)], ["Completed cycles", g.completed_cycles], ["How it ended", ending(g)]]
+    .map((r) => "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("");
+  squares(); draw();
+}
+
+fetch("stats.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+  grids = d.grids.filter((g) => !HIDDEN.includes(g.asset))
+    .sort((a, b) => String(b.ended || "9").localeCompare(String(a.ended || "9")) || String(b.started).localeCompare(String(a.started)));
+  $("note").textContent = d.note;
+  $("stamp").textContent = "Updated " + new Date(d.generated_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  if (!grids.length) { $("msg").textContent = "No closed grids yet. A grid appears here after it stops."; return; }
+  $("msg").hidden = true; $("results").hidden = false;
+  summary(); compare();
+  $("tabs").innerHTML = grids.map((g) => '<button type="button" class="sh-btn pick" title="' + esc(g.label) + '" aria-pressed="false"><b class="d">' + chip(g.asset) + esc(g.asset) + "</b><span>" + esc(dates(g)) + "</span></button>").join("");
+  [...$("tabs").children].forEach((b, i) => b.addEventListener("click", () => select(i)));
+  $("rows").innerHTML = grids.map((g) => '<tr><th scope="row"><span class="d">' + chip(g.asset) + esc(g.asset) + '</span></th><td class="dates">' + esc(dates(g)) + '</td><td class="n wide">' + span(g.days_running) + '</td><td class="n wide">' + g.completed_cycles + '</td><td class="end">' + esc(ending(g)) + '</td><td class="n set">' + pct(g.realised_pct_of_set_margin) + '</td><td class="n use" style="color:var(--' + (g.realised_pct_of_margin < 0 ? "loss" : "green") + ')">' + pct(g.realised_pct_of_margin) + "</td></tr>").join("");
+  [...$("rows").children].forEach((tr, i) => tr.addEventListener("click", () => open(i)));
+  select(0);
+  let width = $("chart").clientWidth;
+  addEventListener("resize", () => { if ($("chart").clientWidth !== width) { width = $("chart").clientWidth; squares(); draw(); } });
+}).catch(() => { $("msg").hidden = false; $("msg").textContent = "The statistics did not load. Reload the page to try again."; });
+  </script>
+</body>
+</html>

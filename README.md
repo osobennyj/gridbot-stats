@@ -6,4 +6,4 @@ Personal experiment with my own money. Not investment advice.
 
 `stats.json` is written by the bot machine once an hour; `index.html` reads it. No requests leave the site.
 
-Font: Bricolage Grotesque, SIL Open Font License 1.1.
+Fonts: Anybody (`font.woff2`) and Familjen Grotesk (`text.woff2`), SIL Open Font License 1.1.
